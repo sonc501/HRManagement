@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+// 1. Department có nhiều Team
+model Department {
+  id    Int    @id @default(autoincrement())
+  name  String
+  teams Team[]
+}
+
+// 2. Team: Thuộc 1 Department, có 1 JD, có nhiều User
+model Team {
+  id           Int        @id @default(autoincrement())
+  name         String
+  department   Department @relation(fields: [departmentId], references: [id])
+  departmentId Int
+  
+  // Quan hệ 1-1 với JD
+  jd           JobDescription? 
+  
+  // Quan hệ 1-nhiều với User
+  users        User[]
+}
+
+// 3. Job Description (JD): 1 Team có 1 JD
+model JobDescription {
+  id          Int    @id @default(autoincrement())
+  description String
+  team        Team   @relation(fields: [teamId], references: [id])
+  teamId      Int    @unique // @unique đảm bảo quan hệ 1-1
+}
+
+// 4. User: Thuộc 1 Team, có 1 Performance
+model User {
+  id          Int          @id @default(autoincrement())
+  name        String
+  email       String       @unique
+  team        Team         @relation(fields: [teamId], references: [id])
+  teamId      Int
+  
+  // Quan hệ 1-1 với Performance
+  performance Performance?
+}
+
+// 5. Performance: 1 User có 1 Performance
+model Performance {
+  id        Int    @id @default(autoincrement())
+  score     Float
+  review    String
+  user      User   @relation(fields: [userId], references: [id])
+  userId    Int    @unique // @unique đảm bảo quan hệ 1-1
+}
+
+// 6. Contract: Đứng một mình, lưu file
+model Contract {
+  id       Int    @id @default(autoincrement())
+  fileName String
+  fileUrl  String
+}
